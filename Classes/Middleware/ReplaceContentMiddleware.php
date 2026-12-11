@@ -39,6 +39,13 @@ class ReplaceContentMiddleware implements MiddlewareInterface
         $body = new Stream('php://temp', 'rw');
         $body->write($content);
 
-        return $response->withBody($body);
+        $response = $response->withBody($body);
+
+        // Only correct the header if TYPO3 set one; don't add it otherwise
+        if ($response->hasHeader('Content-Length')) {
+            $response = $response->withHeader('Content-Length', (string)$body->getSize());
+        }
+
+        return $response;
     }
 }
